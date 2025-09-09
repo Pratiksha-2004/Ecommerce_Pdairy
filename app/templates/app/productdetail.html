@@ -1,0 +1,40 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Product Detail{% endblock %}
+
+{% block main-content %}
+<div class="container my-5">
+  <div class="row">
+    <!-- Product Image -->
+    <div class="col-md-5 text-center">
+      <img src="{{ product.product_image.url }}" alt="{{ product.title }}" class="img-fluid rounded shadow" style="max-height: 350px;">
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-md-7">
+      <h2 class="mb-3">{{ product.title }}</h2>
+      <p><strong>Product ID:</strong> {{ product.id }}</p>
+      <p><strong>Description:</strong> {{ product.description }}</p>
+      <p><strong>Composition:</strong> {{ product.composition }}</p>
+      <p><strong>Used for:</strong> {{ product.prodapp }}</p>
+      <hr>
+      <p><strong>Price:</strong> <del>₹{{ product.selling_price }}</del></p>
+      <h4 class="text-success">Now: ₹{{ product.discounted_price }}</h4>
+      <div class="mt-4">
+  <a href="{% url 'add-to-cart' product.id %}" class="btn btn-primary me-2">Add to Cart</a>
+
+  {% if in_wishlist %}
+    <a href="{% url 'remove_from_wishlist' product.id %}
+" class="btn btn-danger me-2">Remove from Wishlist</a>
+  {% else %}
+  <a href="{% url 'add_to_wishlist' product.id %}" class="btn btn-outline-danger">Add to Wishlist</a>
+
+  {% endif %}
+
+  <button class="btn btn-outline-warning">Buy Now</button>
+</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

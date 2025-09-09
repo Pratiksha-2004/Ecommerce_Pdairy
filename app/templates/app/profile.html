@@ -1,0 +1,100 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Profile{% endblock %}
+
+{% block main-content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+
+      <!-- Profile Card -->
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body text-center p-5">
+          <img src="{% static 'app/images/profile.png' %}" alt="Profile Icon" width="100" class="mb-4">
+          <h3 class="card-title text-primary mb-4">Welcome, {{ user.username }}!</h3>
+
+          <!-- View Profile and Back Buttons -->
+          <div id="button-section" class="mb-4">
+            <button onclick="toggleProfile(true)" class="btn btn-success" id="view-btn">View Profile</button>
+            <button onclick="toggleProfile(false)" class="btn btn-secondary" id="back-btn" style="display: none;">Back</button>
+          </div>
+
+          <!-- Profile Details (Initially Hidden) -->
+          <div id="profile-details" class="text-start px-4" style="display: none;">
+            {% if addresses and addresses.0 %}
+              <p><strong>Full Name:</strong> <span class="text-muted">{{ addresses.0.name }}</span></p>
+              <p><strong>Mobile:</strong> <span class="text-muted">{{ addresses.0.mobile }}</span></p>
+              <p><strong>Address:</strong> <span class="text-muted">{{ addresses.0.locality }}, {{ addresses.0.city }}</span></p>
+              <p><strong>State:</strong> <span class="text-muted">{{ addresses.0.state }}</span></p>
+              <p><strong>Zip Code:</strong> <span class="text-muted">{{ addresses.0.zipcode }}</span></p>
+            {% else %}
+              <p class="text-warning">No profile data found.</p>
+            {% endif %}
+          </div>
+
+          <hr class="my-4">
+          <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'edit-profile' %}" class="btn btn-outline-primary">Edit Profile</a>
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger">Logout</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Section -->
+      <div class="card shadow-lg border-0 rounded-4 mt-4">
+        <div class="card-body p-4">
+          <h4 class="text-center">My Addresses</h4>
+
+          <div class="text-center mt-3">
+            <button class="btn btn-outline-info" onclick="toggleAddresses()">Show My Addresses</button>
+            <a href="{% url 'add-address' %}" class="btn btn-outline-success ms-3">Add New Address</a>
+          </div>
+
+          <div id="address-list" class="mt-4" style="display: none;">
+            {% if addresses %}
+              {% for addr in addresses %}
+                <div class="border rounded p-3 my-2 bg-light">
+                  <h5>Address {{ forloop.counter }}</h5>
+                  <p><strong>Name:</strong> {{ addr.name }}</p>
+                  <p><strong>Mobile:</strong> {{ addr.mobile }}</p>
+                  <p><strong>Address:</strong> {{ addr.locality }}, {{ addr.city }}</p>
+                  <p><strong>State:</strong> {{ addr.state }}</p>
+                  <p><strong>Zip Code:</strong> {{ addr.zipcode }}</p>
+                  <a href="{% url 'edit-address' addr.id %}" class="btn btn-sm btn-warning mt-2">Update</a>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted text-center">No addresses found.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleProfile(show) {
+    const profileDiv = document.getElementById("profile-details");
+    const viewBtn = document.getElementById("view-btn");
+    const backBtn = document.getElementById("back-btn");
+
+    if (show) {
+      profileDiv.style.display = "block";
+      viewBtn.style.display = "none";
+      backBtn.style.display = "inline-block";
+    } else {
+      profileDiv.style.display = "none";
+      viewBtn.style.display = "inline-block";
+      backBtn.style.display = "none";
+    }
+  }
+
+  function toggleAddresses() {
+    const section = document.getElementById("address-list");
+    section.style.display = section.style.display === "none" ? "block" : "none";
+  }
+</script>
+{% endblock %}

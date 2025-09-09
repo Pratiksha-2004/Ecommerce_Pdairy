@@ -1,0 +1,56 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}Checkout{% endblock %}
+
+{% block main-content %}
+<div class="container my-5">
+  <div class="row">
+    <!-- Order Summary -->
+    <div class="col-md-7">
+      <h3>Order Summary</h3>
+      <div class="list-group mb-4">
+        {% for item in cart_items %}
+          <div class="list-group-item">
+            <strong>Product:</strong> {{ item.product.title }}<br>
+            <small>Quantity: {{ item.quantity }}</small><br>
+            <small>Price: ₹{{ item.product.discounted_price }}</small>
+          </div>
+        {% endfor %}
+      </div>
+      <p><strong>Total Cost + Shipping ₹{{ shipping }} = ₹{{ subtotal }} + ₹{{ shipping }} = ₹{{ total }}</strong></p>
+      <hr>
+      <p class="text-muted">Terms and Conditions: Lorem ipsum dolor sit amet...</p>
+    </div>
+
+    <!-- Shipping Addresses -->
+    <div class="col-md-5">
+      <h3>Select Shipping Address</h3>
+      <form method="post" action="">
+        {% csrf_token %}
+        {% for addr in addresses %}
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">{{ addr.name }}</h5>
+              <p class="card-text">Mobile: {{ addr.mobile }}</p>
+              <p class="card-text">{{ addr.locality }}, {{ addr.city }}, {{ addr.state }} - {{ addr.zipcode }}</p>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="address_id" id="addr{{ forloop.counter }}" value="{{ addr.id }}" {% if forloop.first %}checked{% endif %}>
+                <label class="form-check-label" for="addr{{ forloop.counter }}">Address {{ forloop.counter }}</label>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-warning">You have no saved addresses. <a href="{% url 'add-address' %}">Add one now</a>.</p>
+        {% endfor %}
+
+        <!-- Total + Continue -->
+        <div class="mb-3">
+          <label class="form-label"><strong>Total Amount</strong></label>
+          <input type="text" class="form-control" value="₹{{ total }}" readonly>
+        </div>
+        <button type="submit" class="btn btn-warning">Continue</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
